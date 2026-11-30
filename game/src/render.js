@@ -403,7 +403,7 @@ function drawBanner(ctx, world) {
   ctx.save();
   ctx.globalAlpha = alpha;
   // High enough to clear the fighters' heads under the fight camera's zoom.
-  ctx.translate(640, 225);
+  ctx.translate(640, 205);
   ctx.scale(scale, scale);
   ctx.textAlign = 'center';
   ctx.font = `bold 84px ${FONT}`;
