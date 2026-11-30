@@ -63,7 +63,8 @@ function resolveHit(world, attacker, defender, move, pointX) {
   const y = chestY(defender);
   if (defender.state === 'block' && defender.onGround) {
     // Blocked: chip damage, a blue spark, blockstun, no knockdown, no meter for the attacker.
-    const chip = move.arc === 'low' ? SWEEP_CHIP_DAMAGE : CHIP_DAMAGE;
+    // A special costs the blocker more chip (3), so turtling against a full meter bleeds.
+    const chip = move.cost ? 3 : move.arc === 'low' ? SWEEP_CHIP_DAMAGE : CHIP_DAMAGE;
     defender.hp = Math.max(0, defender.hp - chip);
     defender.state = 'hit';
     defender.stateT = 0;
