@@ -82,7 +82,7 @@ function resolveHit(world, attacker, defender, move, pointX) {
   attacker.meter = Math.min(100, attacker.meter + move.meter);
   world.hitstop = HITSTOP[move.hitstop] ?? HITSTOP.light;
   world.shake = Math.min(14, 4 + move.dmg);
-  spawnSpark(world, pointX, y, '#ffe066', move.hitstop === 'heavy' ? 16 : 10);
+  spawnSpark(world, pointX, y, '#ffe066', move.hitstop === 'heavy' ? 20 : 12);
   spawnFloat(world, defender.x, y - 46, `-${move.dmg}`, '#ffe066');
   if (move.knockdown && defender.onGround) {
     defender.state = 'down';
@@ -105,7 +105,7 @@ function finishKnockout(world, attacker, defender) {
   defender.vx = 0;
   world.hitstop = HITSTOP.ko;
   world.shake = 16;
-  spawnSpark(world, defender.x, chestY(defender), '#ff5340', 22);
+  spawnSpark(world, defender.x, chestY(defender), '#ff5340', 28);
   return EVENT_KO;
 }
 

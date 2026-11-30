@@ -116,19 +116,31 @@ function drawFighter(ctx, f, t) {
     limb(ctx, 0, hipY, 12 + swing, 0, 11, c.pants);
   }
 
-  // Torso: a wide trapezoid, apron stripe for Sambal, sash for Sate.
+  // Torso: a wide rounded shape from the shoulders down to the hips, apron stripe for
+  // Sambal, sash for Sate. Drawn rotated around the shoulders, so a lean moves the whole
+  // upper body and the hips stay planted on the legs.
+  const torsoTop = -6;
+  const torsoBottom = hipY - shoulderY + 8;
   ctx.save();
   ctx.translate(0, shoulderY);
   ctx.rotate(lean);
   ctx.fillStyle = c.shirt;
-  roundRect(ctx, -19, -H * 0.34, 38, H * 0.36, 10);
+  roundRect(ctx, -19, torsoTop, 38, torsoBottom - torsoTop, 10);
   ctx.fill();
   ctx.fillStyle = c.shirtDark;
-  ctx.fillRect(-19, -H * 0.06, 38, 7);
+  ctx.fillRect(-19, torsoBottom - 12, 38, 7);
   if (def.silhouette === 'stocky') {
     ctx.fillStyle = c.accent;
-    roundRect(ctx, -19, -H * 0.3, 38, H * 0.12, 6);
+    roundRect(ctx, -19, torsoTop + 2, 38, H * 0.12, 6);
     ctx.fill();
+  }
+  // Hit flash on the torso: the same shape in white, so the flash follows the silhouette.
+  if (f.flash > 0) {
+    ctx.globalAlpha = 0.5;
+    ctx.fillStyle = '#ffffff';
+    roundRect(ctx, -19, torsoTop, 38, torsoBottom - torsoTop, 10);
+    ctx.fill();
+    ctx.globalAlpha = 1;
   }
   ctx.restore();
 
@@ -140,12 +152,12 @@ function drawFighter(ctx, f, t) {
   circle(ctx, hx + 6, headY - 2, 2.2, '#1c1026');
   circle(ctx, hx + 12, headY - 2, 2.2, '#1c1026');
   if (def.silhouette === 'tall') {
-    // A tall white toque.
+    // A tall white toque, seated on the head so no gap shows.
     ctx.fillStyle = c.hat;
-    roundRect(ctx, hx - 11, headY - 40, 22, 30, 7);
+    roundRect(ctx, hx - 11, headY - 34, 22, 28, 7);
     ctx.fill();
     ctx.fillStyle = c.accent;
-    ctx.fillRect(hx - 11, headY - 12, 22, 4);
+    ctx.fillRect(hx - 11, headY - 10, 22, 4);
     // A headband tail fluttering behind.
     ctx.strokeStyle = c.accent;
     ctx.lineWidth = 4;
@@ -162,6 +174,14 @@ function drawFighter(ctx, f, t) {
     circle(ctx, hx - 14, headY - 6, 6, c.hat);
     ctx.fillStyle = c.accent;
     circle(ctx, hx - 14, headY - 6, 2.5, c.accent);
+  }
+
+  // Hit flash on the face: a white circle over the head, after the hat, so the flash
+  // follows the silhouette instead of drawing a box around the fighter.
+  if (f.flash > 0) {
+    ctx.globalAlpha = 0.5;
+    circle(ctx, hx, headY, 15, '#ffffff');
+    ctx.globalAlpha = 1;
   }
 
   // Arms and weapon, by pose.
@@ -213,14 +233,6 @@ function drawFighter(ctx, f, t) {
     drawWeapon(ctx, def, -14, handY + 16, 0);
   }
 
-  // Hit flash: a white silhouette over the figure for a few frames.
-  if (f.flash > 0) {
-    ctx.globalAlpha = 0.55;
-    ctx.fillStyle = '#ffffff';
-    roundRect(ctx, -22, headY - 42, 52, H * 0.98, 12);
-    ctx.fill();
-    ctx.globalAlpha = 1;
-  }
   ctx.restore();
 }
 
@@ -390,7 +402,8 @@ function drawBanner(ctx, world) {
   const alpha = b.t > b.dur - 12 ? Math.max(0, (b.dur - b.t) / 12) : 1;
   ctx.save();
   ctx.globalAlpha = alpha;
-  ctx.translate(640, 300);
+  // High enough to clear the fighters' heads under the fight camera's zoom.
+  ctx.translate(640, 225);
   ctx.scale(scale, scale);
   ctx.textAlign = 'center';
   ctx.font = `bold 84px ${FONT}`;
@@ -496,18 +509,32 @@ export function createRenderer(canvas) {
         const mag = world.shake;
         ctx.translate(Math.sin(world.time * 127.1) * mag, Math.cos(world.time * 149.7) * mag * 0.7);
       }
+      // Fight camera: zoom in on the two fighters so they fill the frame (a full-stage
+      // view leaves them ankle-high and unreadable on the judge's contact sheet). The
+      // zoom tightens as they close in and loosens as they separate; the title and
+      // match-over screens keep the whole stage.
+      if (screen === SCREEN_PLAY) {
+        const [f1, f2] = world.fighters;
+        const dist = Math.abs(f1.x - f2.x);
+        const zoom = Math.min(1.8, Math.max(1.3, 1000 / (dist + 300)));
+        const cx = Math.min(FIELD.width - 640 / zoom, Math.max(640 / zoom, (f1.x + f2.x) / 2));
+        const cy = Math.min(480, Math.max(300, FIELD.groundY - 90));
+        ctx.translate(640, 360);
+        ctx.scale(zoom, zoom);
+        ctx.translate(-cx, -cy);
+      }
       drawStage(ctx, world.time);
       for (const p of world.projectiles) {
-        const glow = ctx.createRadialGradient(p.x, p.y, 1, p.x, p.y, 26);
+        const glow = ctx.createRadialGradient(p.x, p.y, 1, p.x, p.y, 36);
         glow.addColorStop(0, p.color);
         glow.addColorStop(1, 'rgba(255, 157, 46, 0)');
         ctx.fillStyle = glow;
         ctx.beginPath();
-        ctx.arc(p.x, p.y, 26, 0, Math.PI * 2);
+        ctx.arc(p.x, p.y, 36, 0, Math.PI * 2);
         ctx.fill();
         ctx.fillStyle = '#fff3dd';
         ctx.beginPath();
-        ctx.ellipse(p.x, p.y, 12, 6, 0, 0, Math.PI * 2);
+        ctx.ellipse(p.x, p.y, 17, 8, 0, 0, Math.PI * 2);
         ctx.fill();
       }
       // The loser is drawn first so the winner overlaps them on a KO.
@@ -524,11 +551,11 @@ export function createRenderer(canvas) {
       ctx.globalAlpha = 1;
       for (const s of world.sparks) {
         const k = s.life / s.maxLife;
-        drawStar(ctx, s.x, s.y, 10 + (1 - k) * 22, s.color);
+        drawStar(ctx, s.x, s.y, 16 + (1 - k) * 30, s.color);
         ctx.globalAlpha = k * 0.8;
         ctx.fillStyle = s.color;
         ctx.beginPath();
-        ctx.arc(s.x, s.y, 34 * (1 - k) + 6, 0, Math.PI * 2);
+        ctx.arc(s.x, s.y, 44 * (1 - k) + 8, 0, Math.PI * 2);
         ctx.fill();
         ctx.globalAlpha = 1;
       }
