@@ -25,8 +25,8 @@ with string lanterns, food stalls and bunting.
 - **Meter and specials.** Hits build meter; half a bar buys a special — Sate's
   *Api Membara* fire wave, Sambal's *Ledakan Sambal* chili blast.
 - **Feel.** Hits freeze the action for a few frames, throw sparks and floating
-  damage numbers, and shake the screen; a knockout slows into a big red K.O.
-  banner. Synthesised WebAudio sounds, no audio files.
+  damage numbers, and shake the screen; a knockout freezes on a big red K.O.
+  banner while the loser stays down. Synthesised WebAudio sounds, no audio files.
 
 ## Controls
 
